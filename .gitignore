@@ -1,0 +1,7 @@
+# Dataset directory
+Data/
+
+# Virtual environment
+venv/
+
+prmt.ignore

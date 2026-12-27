@@ -1,0 +1,43 @@
+﻿article_id,source_dataset,raw_label,title_preview,exclusion_reason
+MAR_FAKE_0440,fake_dataset,'Insight',राशनच्या दुकानात प्लास्टिकयुक्त तांदुळ दिले जात नाही; फोर्टीफाइड बद्दल संभ्रम कायम,excluded_non_fake_verdict:insight
+MAR_FAKE_0466,fake_dataset,'Explainer',दोन हजराच्या नोटा अद्याप चलनातून बाद नाही; वाचा आरबीआयचा निर्णय नेमके काय सांगतो,excluded_non_fake_verdict:explainer
+MAR_FAKE_0468,fake_dataset,'Explainer',दहा रुपयाचे नाणे बंद झाले नाही; वर्षानुवर्षे एकच अफवा व्हायरल,excluded_non_fake_verdict:explainer
+MAR_FAKE_0529,fake_dataset,'Explainer',EXPLAINER – साबरमती नदीमध्ये खरंच कोविड-19 विषाणू सापडला का?,excluded_non_fake_verdict:explainer
+MAR_FAKE_0674,fake_dataset,'Explainer',140 ने सुरू होणाऱ्या नंबरचा कॉल न उचलण्याचे कारण काय? जाणून घ्या सत्य,excluded_non_fake_verdict:explainer
+MAR_FAKE_1381,fake_dataset,'True',मध्यप्रदेश काँग्रेसच्या ट्विटमध्ये नरेंद्र मोदींच्या नावासमोर “जी” लिहिलेले नव्हते का?,excluded_non_fake_verdict:true
+MAR_FAKE_1398,fake_dataset,'True',कॅलिफोर्नियामधील सन जोन्स येथे छत्रपती शिवाजी महाराजांचा पुतळा आहे का?,excluded_non_fake_verdict:true
+MAR_FAKE_1470,fake_dataset,'True',‘मोदी मोदी’ घोषणा देणाऱ्यांना पाहून प्रियांका गांधी यांनी गाडी थांबवून त्यांची भेट घेतली का?,excluded_non_fake_verdict:true
+MAR_FAKE_1512,fake_dataset,'True',तथ्य पडताळणी : बुरखा बंदीवरुन शिवसेनेत ‘सामना’,excluded_non_fake_verdict:true
+MAR_FAKE_1557,fake_dataset,'True',अर्थतज्ञ अमर्त्य सेन यांनी मोदी सरकार विरोधात वक्तव्य केले आहे का? :  सत्य पडताळणी,excluded_non_fake_verdict:true
+MAR_FAKE_1570,fake_dataset,'True',भाजप नेते विनोद तावडेंनी निवडणूक आयोगाला राज ठाकरे प्रचारसभांबद्दल पत्र लिहिले का?,excluded_non_fake_verdict:true
+MAR_FAKE_1578,fake_dataset,'True',सत्य पडताळणी : मोदी सरकारचा आश्वासनांवर काम करण्याचा स्ट्राईक रेट ८९%,excluded_non_fake_verdict:true
+MAR_FAKE_1580,fake_dataset,'True',गुढीपाडवा ते रामनवमीपर्यंत (नवरात्रात) मोदींनी 13 राज्यात 23 प्रचारसभा घेतल्या का? : सत्य पडताळणी,excluded_non_fake_verdict:true
+MAR_FAKE_1587,fake_dataset,'True',अहमदनगरच्या मोदींच्या सभेत काळ्या कपड्यांवर बंदी केली होती का? : सत्य पडताळणी,excluded_non_fake_verdict:true
+MAR_FAKE_1589,fake_dataset,'True',"सत्य पडताळणी : पंकजा मुंडे म्हणाल्या का, राज्यघटना बदलायची आहे?",excluded_non_fake_verdict:true
+MAR_FAKE_1590,fake_dataset,'True',गुजरातमध्ये ‘गिफ्ट’ आहे का? : सत्य पडताळणी,excluded_non_fake_verdict:true
+MAR_FAKE_1625,fake_dataset,'True',सत्य पडताळणी : पंतप्रधान नरेंद्र मोदी यांच्याविरोधात तेज बहादूर निवडणुक लढविणार का?,excluded_non_fake_verdict:true
+MAR_FAKE_1629,fake_dataset,'True',पंजाबमध्ये या मुलीची गोळी घालून हत्या केली का? : सत्य पडताळणी,excluded_non_fake_verdict:true
+MAR_FAKE_1644,fake_dataset,'True',प्रकाश आंबेडकर यांनी बाईकवरुन जाऊन उमेदवारी अर्ज भरला का? : सत्य पडताळणी,excluded_non_fake_verdict:true
+MAR_FAKE_1666,fake_dataset,'True',तथ्य पडताळणीः देवेंद्र फडणवीस देशात सर्वाधिक गुन्हे दाखल असलेले मुख्यमंत्री?,excluded_non_fake_verdict:true
+MAR_FAKE_1667,fake_dataset,'True',"सत्य पडताळणी :  एक डोळा उघडा ठेवत झोपतो हा मुलगा, 2 वर्षाचा असताना झाला होता acid हल्ला?",excluded_non_fake_verdict:true
+MAR_FAKE_1669,fake_dataset,'True',सत्य पडताळणी : मधुमेह आणि कॅन्सरला दूर ठेवण्यासाठी रोज ‘शेंगदाणे खा’,excluded_non_fake_verdict:true
+MAR_FAKE_1674,fake_dataset,'True',काय खरचं पासपोर्ट कार्यालय गायब झाले? :  सत्य पडताळणी,excluded_non_fake_verdict:true
+MAR_FAKE_1678,fake_dataset,'True',तथ्य पडताळणीः मोदी सरकारच्या काळात कर्जाचा डोंगर 82 लाख कोटींवर?,excluded_non_fake_verdict:true
+MAR_FAKE_1682,fake_dataset,'True',भारताच्या मित्रराष्ट्रानेही केले एअर स्ट्राईक ? : सत्य पडताळणी,excluded_non_fake_verdict:true
+MAR_FAKE_1685,fake_dataset,'True',तथ्य पडताळणीः एका महिन्यात काँग्रेसमध्ये 10 लाख नव्या कार्यकर्त्यांचा प्रवेश?,excluded_non_fake_verdict:true
+MAR_FAKE_1686,fake_dataset,'True',संघ शाखात 44 टक्क्यांहून अधिक वाढ झाली का? :  सत्य पडताळणी,excluded_non_fake_verdict:true
+MAR_FAKE_1703,fake_dataset,'True',फेसबुकवर भाजपा प्रसन्न :  सत्य पडताळणी,excluded_non_fake_verdict:true
+MAR_FAKE_1704,fake_dataset,'True',"सत्य पडताळणी: ‘मोदींचे तुकडे-तुकडे करू’ असं म्हटला होता काँग्रेसचा हा नेता, राहुल गांधींनी दिलं लोकसभेचं तिकीट",excluded_non_fake_verdict:true
+MAR_FAKE_1705,fake_dataset,'True',सत्य पडताळणी : महाराष्ट्रात आहे का छत्रपती शिवाजी महाराज मशीद?,excluded_non_fake_verdict:true
+MAR_FAKE_1707,fake_dataset,'True',तथ्य पडताळणीः मोदींच्या काळात दहशतवादी कारवायांमध्ये 176 टक्क्यांनी वाढ झाली?,excluded_non_fake_verdict:true
+MAR_FAKE_1718,fake_dataset,'True',निवृत्त कर्नल यतेंद्र यादव यांनी लिहिले पंतप्रधानांना पत्र : सत्य पडताळणी,excluded_non_fake_verdict:true
+MAR_FAKE_1744,fake_dataset,'True',"सत्य पडताळणी :  अमृता फडणवीस म्हणाल्या की, “शिवसेना – भाजपमधील भांडण नवरा बायकोचे’’",excluded_non_fake_verdict:true
+MAR_FAKE_1745,fake_dataset,'True',पनवेलमधील आपटे बस स्थानकावर बॉम्ब सदृश्य वस्तू आढळली; सत्य की असत्य,excluded_non_fake_verdict:true
+MAR_FAKE_1746,fake_dataset,'True (सत्य)',तथ्य पडताळणी : फ्रान्स खरंच पाकिस्तानला दणका देणार का?,excluded_non_fake_verdict:true (सत्य)
+MAR_FAKE_1747,fake_dataset,'True',मृत्यूच्या ५० वर्षांनंतरही हरभजन सिंह करतोय नोकरी : सत्य पडताळणी,excluded_non_fake_verdict:true
+MAR_FAKE_1750,fake_dataset,'True',लोकसभेसाठी आठवलेंनी मागितली केवळ एक जागा; सत्य की असत्य,excluded_non_fake_verdict:true
+MAR_FAKE_1751,fake_dataset,'True',सलमानने दिला पाकिस्तानला दणका ! : सत्य पडताळणी,excluded_non_fake_verdict:true
+MAR_FAKE_1754,fake_dataset,'True',पाकिस्तानला युरोपियन युनियननं केलं ब्लॅक लिस्टेड; सत्य की असत्य,excluded_non_fake_verdict:true
+MAR_FAKE_0473,fake_dataset,1,Slotssport,insufficient_marathi_words(0<2)
+MAR_FAKE_0277,fake_dataset,1,पंजाबमधील महिलांच्या कुस्तीचा जुना व्हिडिओ ‘भारत-पाक सामना’ म्हणून व्हायरल,exact_duplicate_cleaned_marathi_text
+MAR_FAKE_1798,fake_dataset,1,चीनने भारतात आरोग्याला धोकादायक असणारे फटाके पाठवल्याचा गृहमंत्रालयाने इशारा दिला का?,exact_duplicate_cleaned_marathi_text

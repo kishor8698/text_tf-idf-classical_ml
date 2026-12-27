@@ -1,0 +1,28 @@
+﻿source_dataset,raw_label_repr,raw_python_type,mapped_label,action,reason,count
+fake_dataset,'True',str,EXCLUDE,exclude,excluded_non_fake_verdict:true,33
+fake_dataset,'Explainer',str,EXCLUDE,exclude,excluded_non_fake_verdict:explainer,4
+fake_dataset,'Insight',str,EXCLUDE,exclude,excluded_non_fake_verdict:insight,1
+fake_dataset,'True (सत्य)',str,EXCLUDE,exclude,excluded_non_fake_verdict:true (सत्य),1
+fake_dataset,'False',str,1,keep,mapped_fake_verdict:false,2178
+fake_dataset,'Misleading',str,1,keep,mapped_fake_verdict:misleading,426
+fake_dataset,'Altered',str,1,keep,mapped_fake_verdict:altered,130
+fake_dataset,False,bool,1,keep,excel_boolean_false_mapped_to_fake,82
+fake_dataset,'Mixture',str,1,keep,mapped_fake_verdict:mixture,66
+fake_dataset,'Missing Context',str,1,keep,mapped_fake_verdict:missing context,55
+fake_dataset,'Partly False',str,1,keep,mapped_fake_verdict:partly false,46
+fake_dataset,'False Headline',str,1,keep,mapped_fake_verdict:false headline,13
+fake_dataset,'MISSING CONTEXT',str,1,keep,mapped_fake_verdict:missing context,4
+fake_dataset,'Missing-Context',str,1,keep,mapped_fake_verdict:missing-context,2
+fake_dataset,'Partly  False',str,1,keep,mapped_fake_verdict:partly false,1
+fake_dataset,'FALSE HEADLINE/चुकीचे शीर्षक',str,1,keep,mapped_fake_verdict:false headline/चुकीचे शीर्षक,1
+fake_dataset,'Mixture/अर्धसत्य',str,1,keep,mapped_fake_verdict:mixture/अर्धसत्य,1
+fake_dataset,'False (असत्य)',str,1,keep,mapped_fake_verdict:false (असत्य),1
+fake_dataset,'Mixture(अर्धसत्य)',str,1,keep,mapped_fake_verdict:mixture(अर्धसत्य),1
+fake_dataset,'False Headline (चुकीचे शीर्षक)',str,1,keep,mapped_fake_verdict:false headline (चुकीचे शीर्षक),1
+fake_dataset,'Mixture (संमिश्र)',str,1,keep,mapped_fake_verdict:mixture (संमिश्र),1
+fake_dataset,'False headline (चुकीचे हेडलाईन)',str,1,keep,mapped_fake_verdict:false headline (चुकीचे हेडलाईन),1
+fake_dataset,'False Headline (चुकीचे शीर्षक )',str,1,keep,mapped_fake_verdict:false headline (चुकीचे शीर्षक ),1
+fake_dataset,'False Headline (असत्य शीर्षक)',str,1,keep,mapped_fake_verdict:false headline (असत्य शीर्षक),1
+fake_dataset,'PARTLY FALSE',str,1,keep,mapped_fake_verdict:partly false,1
+fake_dataset,'Satire',str,1,keep,mapped_fake_verdict:satire,1
+real_dataset,'Real',str,0,keep,verified_real_label,4828
