@@ -5,3 +5,6 @@ Data/
 venv/
 
 prmt.ignore
+
+# Output files
+outputs/
