@@ -1,6 +1,0 @@
-﻿Model,Model_Slug,Accuracy_ExpA,F1_Fake_ExpA,F1_Macro_ExpA,ROC_AUC_ExpA,Accuracy_ExpB,F1_Fake_ExpB,F1_Macro_ExpB,ROC_AUC_ExpB,Delta_Accuracy,Delta_F1_Macro,Delta_ROC_AUC
-XGBoost,xgboost,0.9983,0.9978,0.9982,1.0,0.9958,0.9944,0.9955,0.9995,-0.0025,-0.0027,-0.0005
-Random Forest,random_forest,0.9975,0.9967,0.9973,1.0,0.9881,0.9845,0.9874,0.9995,-0.0094,-0.0099,-0.0005
-Support Vector Machine (SVM),svm,0.9966,0.9955,0.9964,1.0,0.9958,0.9944,0.9955,0.9999,-0.0008,-0.0009,-0.0001
-Logistic Regression,logistic_regression,0.9958,0.9944,0.9955,1.0,0.9958,0.9944,0.9955,0.9998,0.0,0.0,-0.0002
-Decision Tree,decision_tree,0.9941,0.9922,0.9937,0.9939,0.9771,0.9698,0.9757,0.9729,-0.017,-0.018,-0.021

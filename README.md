@@ -1,58 +1,125 @@
-# Marathi Fake News Detection (Text-Only) Using TF-IDF and Traditional Machine Learning
+# Marathi Fake News Detection Using Traditional Machine Learning (Text-Only)
 
-A clean, reproducible, leak-free research pipeline for **text-only** Marathi Fake News Detection built from two master Excel datasets. The pipeline filters strictly to **Marathi / Devanagari-only text** (removing all English/Latin text, URLs, digits, and punctuation), extracts Devanagari-safe **Word TF-IDF** features inside leak-free `StratifiedGroupKFold` pipelines, and trains and evaluates five traditional machine learning classifiers:
+A clean, reproducible, leakage-free **text-only** research pipeline for classifying Marathi news articles as **Fake (`1`)** or **Real (`0`)** using Devanagari-safe **TF-IDF** features and five traditional Machine Learning algorithms:
 
-1. **Support Vector Machine (SVM)** — `CalibratedClassifierCV(LinearSVC)`
+1. **Support Vector Machine (SVM)** — `CalibratedClassifierCV(LinearSVC, cv=3, method="sigmoid")`
 2. **Random Forest** — `RandomForestClassifier`
 3. **Decision Tree** — `DecisionTreeClassifier`
 4. **Logistic Regression** — `LogisticRegression`
-5. **XGBoost** — `XGBClassifier` (`tree_method="hist"`, `max_bin=64`)
+5. **XGBoost** — `XGBClassifier (tree_method="hist")`
 
-This is a **strictly text-only study**: only `title` and `article_text` are used, and `image_path` is completely ignored. Original Excel files inside `Data/` are never modified.
+> **Modality constraint:** Exclusively **text-only** (`title` + `article_text`). The `image_path` column is completely ignored. Both original Excel files in `Data/` remain **read-only and untouched**.
 
 ---
 
 ## Class Label Convention
 
-Used consistently across every CSV/Excel artifact, vectorizer, model, metric, classification report, and plot:
+Used consistently across all datasets, splits, vectorizers, models, metrics, classification reports, and figures:
 
 | Numeric Label | Class Name | Role in Binary Metrics & ROC-AUC |
 | :---: | :--- | :--- |
 | **`0`** | **Real News (`REAL`)** | Negative class |
-| **`1`** | **Fake News (`FAKE`)** | **Positive class** (`pos_label=1` for Precision, Recall, F1, and ROC-AUC from `P(label=1 \| x)`) |
+| **`1`** | **Fake News (`FAKE`)** | **Positive class** (Precision, Recall, F1, ROC-AUC computed with `pos_label=1`) |
 
 ---
 
-## Raw Dataset Audit & Label Mapping Decisions
+## Project Structure
 
-Both original Excel datasets were inspected prior to processing (full logs in `outputs/dataset_summary/`):
-
-| Dataset | File | Raw Rows | Columns | Missing `article_text` | Source Domains |
-| :--- | :--- | :---: | :---: | :---: | :--- |
-| **Fake News** | `Data/Marathi_FakeNews_dataset/fake_news_master_dataset.xlsx` | `3,053` | 7 | `32` | `marathi.factcrescendo.com` (`2,222`), `www.vishvasnews.com` (`831`) |
-| **Real News** | `Data/Marathi_RealNews_dataset/real_news_master_dataset.xlsx` | `4,828` | 7 | `11` | `www.lokmat.com` (`4,434`), `deshdoot.com` (`394`) |
-| **Combined** | — | **`7,881`** | 7 | `43` | 100% disjoint source domains |
-
-### Data Cleaning & Filtering Summary
-- **Label Inspection (`label_mapping_log.csv`):**
-  - Real dataset: all `4,828` rows labeled `'Real'` → mapped to **`0`**.
-  - Fake dataset contained **26 distinct raw label values** (including Excel-parsed boolean `False` × `82`, bilingual Marathi/English variants such as `'FALSE HEADLINE/चुकीचे शीर्षक'`, `'Mixture/अर्धसत्य'`, `'False (असत्य)'`, `'Missing-Context'`, `'PARTLY FALSE'`, etc.).
-  - **Excluded `39` ambiguous / verified-true rows** inside the Fake file (`'True'` × `33`, `'True (सत्य)'` × `1`, `'Explainer'` × `4`, `'Insight'` × `1`) to prevent direct label noise. Every excluded row is documented in `outputs/dataset_summary/excluded_rows.csv`.
-- **Marathi-Only Filtering:**
-  - Unicode NFC normalization; strips URLs, emails, `@handles`, HTML tags, ASCII (`0–9`) & Devanagari (`०–९`) digits, dandas (`।`, `॥`), punctuation, control chars, and **all English/Latin letters (`A–Z`, `a–z`)**.
-  - Preserves meaningful Marathi words (including negation words such as `नाही`) and keeps Devanagari vowel signs/matras attached via `token_pattern=r"[^\s]+"`.
-  - Excluded **`1` non-Marathi row** (`MAR_FAKE_0473`, `'Slotssport'`, `0` Devanagari words).
-  - Retained **`42` rows with missing `article_text`** where valid Marathi `title` text (`8–13` words) was available.
-- **Exact Deduplication:** Removed **`2` exact cleaned Marathi text duplicates** (keeping the longest record deterministically).
-- **Automated Verification:** **`0` ASCII/English letters** remain in any cleaned text row or any fitted TF-IDF vocabulary.
-- **Final Consolidated Dataset:** **`7,839` clean Marathi-only articles** (`4,828` Real [`61.59%`] | `3,011` Fake [`38.41%`]); median length: `261` Marathi words (Real) vs `321` words (Fake).
+```text
+text/
+├── Data/                                         # Original Excel files (READ-ONLY, untouched)
+│   ├── Marathi_FakeNews_dataset/
+│   │   └── fake_news_master_dataset.xlsx         # 3,053 rows × 7 cols
+│   └── Marathi_RealNews_dataset/
+│       └── real_news_master_dataset.xlsx         # 4,828 rows × 7 cols
+├── src/
+│   ├── __init__.py
+│   ├── config.py                                 # Central paths, labels, seeds, TF-IDF & boilerplate patterns
+│   ├── text_preprocessing.py                     # Marathi/Devanagari-only Unicode cleaning & label mapping
+│   ├── prepare_data.py                           # Audit, label map, clean, dedup & near-duplicate clustering
+│   ├── prepare_splits.py                         # Group-aware stratified 70/15/15 split & leakage audit
+│   ├── train_models.py                           # Leak-free TF-IDF Pipelines + 5-fold StratifiedGroupKFold
+│   ├── evaluate_models.py                        # Untouched test evaluation, plots & research_summary.xlsx
+│   └── run_pipeline.py                           # End-to-end sequential runner
+├── outputs/
+│   ├── dataset_summary/                          # dataset_audit.{json,csv}, label_mapping_log.csv,
+│   │                                             #   excluded_rows.csv, near_duplicate_clusters.csv,
+│   │                                             #   data_cleaning_log.json, python_environment.json
+│   ├── processed/                                # marathi_news_cleaned.{csv,xlsx}
+│   ├── splits/                                   # train/val/test (.csv & .xlsx), split_summary.csv,
+│   │                                             #   split_leakage_audit.json
+│   ├── vectorizers/                              # tfidf_vectorizer_exp_a.joblib, tfidf_vectorizer_exp_b.joblib
+│   ├── models/                                   # Exp A saved Pipelines (.joblib) + debiased/ (Exp B)
+│   ├── results/                                  # CV/val/test CSVs, classification_reports.txt,
+│   │                                             #   confusion_matrices.csv, top_tfidf_features.csv,
+│   │                                             #   watermark_ablation_results.csv & research_summary.xlsx
+│   └── figures/                                  # 300-DPI distribution, confusion matrices, ROC curves,
+│                                                 #   metric comparison bars, ablation & Devanagari top terms
+├── requirements.txt                              # Exact pinned package versions from existing venv
+├── README.md
+└── venv/                                         # Existing Python 3.14.9 virtual environment
+```
 
 ---
 
-## Anti-Leakage Methodology & Splits
+## Python Environment & Exact Execution Commands
 
-1. **Near-Duplicate Clustering (`group_id`):** Unsupervised TF-IDF cosine similarity (`≥ 0.90`) identified **`46` near-duplicate pairs** forming **`39` multi-article clusters** (`0` cross-class pairs). All articles in the same cluster are forced into the **same split**.
-2. **Group-Aware Stratified 70% / 15% / 15% Split (`random_state=42`):**
+Uses the **existing `venv`** (Python `3.14.9`). No extra virtual environment was created.
+
+```powershell
+# 1. Activate the existing virtual environment
+.\venv\Scripts\Activate.ps1
+
+# 2. (Optional) Reinstall pinned dependencies
+python -m pip install -r requirements.txt
+
+# 3. Run the entire pipeline end-to-end in the correct order
+python -X utf8 -u src\run_pipeline.py
+
+# Or run individual scripts step by step
+python -X utf8 -u src\prepare_data.py
+python -X utf8 -u src\prepare_splits.py
+python -X utf8 -u src\train_models.py
+python -X utf8 -u src\evaluate_models.py
+```
+
+**Recorded package versions (`outputs/dataset_summary/python_environment.json`):** `numpy 2.5.5`, `pandas 3.1.2`, `scipy 1.18.1`, `scikit-learn 1.10.0`, `xgboost 3.5.0`, `matplotlib 3.11.2`, `seaborn 0.13.2`, `openpyxl 3.1.5`, `joblib 1.6.0`, `tqdm 4.70.2`.
+
+---
+
+## Dataset Audit, Cleaning & Label Mapping
+
+| Step / Metric | Count / Value |
+| :--- | :---: |
+| Raw Fake News records (`fake_news_master_dataset.xlsx`) | `3,053` |
+| Raw Real News records (`real_news_master_dataset.xlsx`) | `4,828` |
+| Raw combined records | `7,881` |
+| Excluded: ambiguous / verified-true verdicts in Fake file (`'True'`: 33, `'True (सत्य)'`: 1, `'Explainer'`: 4, `'Insight'`: 1) | `-39` |
+| Excluded: `< 2` meaningful Marathi words (`MAR_FAKE_0473`, title=`'Slotssport'`, body=`NaN`) | `-1` |
+| Excluded: exact duplicate cleaned Marathi texts | `-2` |
+| **Final consolidated cleaned dataset (Exp A & Exp B)** | **`7,839`** |
+| Final Real News (`label = 0`) | **`4,828` (61.59%)** |
+| Final Fake News (`label = 1`) | **`3,011` (38.41%)** |
+| Rows with missing `article_text` retained via valid Marathi `title` | `42` |
+| English/ASCII letters remaining in cleaned text & TF-IDF vocab | **`0`** |
+| Near-duplicate pairs detected (`TF-IDF cosine ≥ 0.90`) | `46` (`0` cross-class) |
+| Multi-article near-duplicate clusters kept within single split | `39` (`7,797` unique groups) |
+| Boilerplate/watermark hit rate — Real vs. Fake | `37.30%` vs. **`98.74%`** |
+| Median Marathi words — Real vs. Fake (Exp A / Exp B) | `261` vs. `321` / `260` vs. `312` |
+
+### Key Data Quality Findings
+
+- **100% disjoint publisher domains:**
+  - Fake dataset: `marathi.factcrescendo.com` (`2,222`), `www.vishvasnews.com` (`831`)
+  - Real dataset: `www.lokmat.com` (`4,434`), `deshdoot.com` (`394`)
+- **26 raw label variants in the Fake file:** Excel converted literal `'FALSE'` into Python boolean `False` (`82` rows), alongside English/Marathi bilingual labels (`'Misleading'`, `'Altered'`, `'Mixture'`, `'Missing Context'`, `'Partly False'`, `'False Headline'`, `'Satire'`, etc.). Every mapping decision is logged in `outputs/dataset_summary/label_mapping_log.csv`, and every excluded row is logged in `outputs/dataset_summary/excluded_rows.csv`.
+- **Marathi-only text preprocessing (`src/text_preprocessing.py`):** Applies Unicode NFC normalization, removes URLs, emails, `@mentions`, HTML tags, control/zero-width characters, all English/Latin letters, ASCII & Devanagari digits, dandas (`।`, `॥`), and punctuation. Retains meaningful Marathi words (including negations like `नाही`).
+
+---
+
+## Anti-Leakage Splitting & TF-IDF Configuration
+
+### Group-Aware Stratified 70% / 15% / 15% Split (`random_state=42`)
 
 | Split | Total Articles | Unique Groups | % of Dataset | Real News (`0`) | Real % | Fake News (`1`) | Fake % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -61,34 +128,26 @@ Both original Excel datasets were inspected prior to processing (full logs in `o
 | **Test (15%)** | `1,177` | `1,170` | `15.01%` | `727` | `61.77%` | `450` | `38.23%` |
 | **Total** | **`7,839`** | **`7,797`** | **`100.00%`** | **`4,828`** | **`61.59%`** | **`3,011`** | **`38.41%`** |
 
-3. **Automated Post-Split Leakage Audit (`outputs/splits/split_leakage_audit.json`):**
-   - `article_id` overlap: **`0` / `0` / `0`**
-   - `group_id` overlap: **`0` / `0` / `0`**
-   - Exact cleaned text overlap: **`0` / `0` / `0`**
-   - Max cross-split TF-IDF cosine (Train vocabulary): Train–Val = `0.8854`, Train–Test = `0.8525`, Val–Test = `0.7764` (**`0` pairs ≥ `0.90`**).
-4. **TF-IDF Fit Strictly Inside CV Folds:** 5-fold `StratifiedGroupKFold` on `group_id` inside the Training split only. The Test split (`outputs/splits/test.csv`) is **untouched until final evaluation**.
-5. **Two-Experiment Source-Bias Ablation:**
-   - **Experiment A (`Exp_A_Marathi_Only`):** Clean Marathi-only `title + article_text`.
-   - **Experiment B (`Exp_B_Marathi_Debiased`):** Same text with audited fact-check publisher names (`फॅक्ट क्रेसेंडो`, `विश्वास न्यूज`), verification/verdict terms (`पडताळणी`, `निष्कर्ष`, `खोटा`/`खोटी`/`खोटे`/`खोट्या`, `अफवा`, `चुकीचे`, `भ्रामक`, `निराधार`, `दिशाभूल`), and portal branding (`लोकमत`, `देशदूत`, `सकाळ`, `लोकसत्ता`, `पुढारी`) scrubbed. Raw boilerplate hit rate: **Fake = `98.74%` vs Real = `37.30%`**.
+Automated post-split leakage verification (`outputs/splits/split_leakage_audit.json`):
+- Overlapping `article_id`: **`0` / `0` / `0`**
+- Overlapping `group_id`: **`0` / `0` / `0`**
+- Overlapping exact `clean_text_raw`: **`0` / `0` / `0`**
+- Max cross-split TF-IDF cosine (Train vocabulary): `Train–Val = 0.8854` (`0 ≥ 0.90`), `Train–Test = 0.8525` (`0 ≥ 0.90`), `Val–Test = 0.7764` (`0 ≥ 0.90`)
+
+### TF-IDF Feature Extraction (Documented Config)
+
+- **Tokenizer:** Devanagari-safe word tokenizer (`token_pattern=r"[^\s]+"`, `lowercase=False`) so combining vowel signs / matras (`ा`, `ि`, `ी`, `ु`, `ू`, `े`, `ं`, `्`) stay attached to Marathi words.
+- **Parameters:** `ngram_range=(1, 2)` (tuned against `(1, 1)`), `max_features=20000` (linear models) / `12000` (tree models), `min_df=2`, `max_df=0.95`, `sublinear_tf=True`, `dtype=float32`.
+- **Leak-free fitting:** Inside 5-fold `StratifiedGroupKFold` (`group_id`) on Train only, TF-IDF is fit strictly on each training fold. Standalone Train-only vectorizers are saved to `outputs/vectorizers/tfidf_vectorizer_exp_a.joblib` and `tfidf_vectorizer_exp_b.joblib`.
+- **Why word-level TF-IDF instead of character 3–5 n-grams:** On full-length Marathi articles (~2,065 chars/article avg), adding `char_wb (3, 5)` created 45,000+ dense-like sparse columns (>10M non-zeros), causing multi-hour CPU bottlenecks in XGBoost CV without improving linear model accuracy.
+- **Class imbalance handling:** `class_weight="balanced"` for SVM, LR, RF, DT; `scale_pos_weight = 3377 / 2110 = 1.600` for XGBoost.
+- **ROC-AUC:** Computed from predicted positive-class probability `P(label = 1 | x)`.
 
 ---
 
-## TF-IDF Feature Extraction Configuration
+## Results — Untouched Held-Out Test Set (`N = 1,177`)
 
-Devanagari-safe word-level TF-IDF (`src/config.py`):
-- `token_pattern = r"[^\s]+"` (preserves Marathi vowel signs/matras)
-- `lowercase = False` (Devanagari is caseless; ASCII already removed)
-- `sublinear_tf = True`, `min_df = 2`, `max_df = 0.95`, `dtype = float32`
-- `ngram_range = (1, 1)` or `(1, 2)` tuned for linear models (`max_features = 20,000`); `(1, 2)` for tree models (`max_features = 12,000`)
-- Standalone fitted vectorizers saved at `outputs/vectorizers/tfidf_vectorizer_exp_a.joblib` and `tfidf_vectorizer_exp_b.joblib` (fit strictly on Training data only).
-
-> **Note on Character N-Grams:** An initial trial with a `45,000`-feature Word + Character (`char_wb` 3–5) `FeatureUnion` caused CPU histogram training in XGBoost to take `11,303.65s` (>3 hours) on full-length Marathi articles (~`2,065` chars/article, `11.3M` total chars in Train). Switching to unified Word TF-IDF matching the reference `visual/` pipeline achieved apples-to-apples comparisons across all 5 models in minutes.
-
----
-
-## Final Results — Untouched Test Set (`N = 1,177`)
-
-### Experiment A — Primary (`Exp_A_Marathi_Only`, `0` English tokens)
+### Experiment A — Primary (`Exp_A_Marathi_Only`, 0 English tokens)
 
 | Model | Accuracy | Precision (Fake) | Recall (Fake) | F1 (Fake) | Macro-F1 | ROC-AUC | TN | FP | FN | TP |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -98,7 +157,7 @@ Devanagari-safe word-level TF-IDF (`src/config.py`):
 | **Logistic Regression** | 0.9958 | **1.0000** | 0.9889 | 0.9944 | 0.9955 | **1.0000** | 727 | 0 | 5 | 445 |
 | **Decision Tree** | 0.9941 | 0.9911 | 0.9933 | 0.9922 | 0.9937 | 0.9939 | 723 | 4 | 3 | 447 |
 
-### Experiment B — Boilerplate & Verdict Scrubbed (`Exp_B_Marathi_Debiased`, `N = 1,177`)
+### Experiment B — Ablation (`Exp_B_Marathi_Debiased`, Boilerplate & Verdict Terms Scrubbed)
 
 | Model | Accuracy | Precision (Fake) | Recall (Fake) | F1 (Fake) | Macro-F1 | ROC-AUC | TN | FP | FN | TP |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -106,71 +165,126 @@ Devanagari-safe word-level TF-IDF (`src/config.py`):
 | **Logistic Regression** | **0.9958** | **1.0000** | **0.9889** | **0.9944** | **0.9955** | 0.9998 | 727 | 0 | 5 | 445 |
 | **XGBoost** | **0.9958** | **1.0000** | **0.9889** | **0.9944** | **0.9955** | 0.9995 | 727 | 0 | 5 | 445 |
 | **Random Forest** | 0.9881 | 0.9823 | 0.9867 | 0.9845 | 0.9874 | 0.9995 | 719 | 8 | 6 | 444 |
-| **Decision Tree** | 0.9771 | 0.9753 | 0.9644 | 0.9698 | 0.9757 | 0.9729 | 716 | 11 | 16 | 434 |
-
-### Ablation Delta (Exp B − Exp A on Untouched Test Set)
-- **Decision Tree:** `Macro-F1` dropped **`-0.0180`** (`0.9937 → 0.9757`), `ROC-AUC` dropped **`-0.0210`**.
-- **Random Forest:** `Macro-F1` dropped **`-0.0099`** (`0.9973 → 0.9874`).
-- **XGBoost:** `Macro-F1` dropped **`-0.0027`** (`0.9982 → 0.9955`).
-- **SVM / Logistic Regression:** dropped **`-0.0009` / `0.0000`**.
+| **Decision Tree** | 0.9720 | 0.9446 | 0.9844 | 0.9641 | 0.9705 | 0.9855 | 701 | 26 | 7 | 443 |
 
 ---
 
----
+## Ph.D. Research Interpretation & Critical Caution
 
-## Project Structure
+> **Why are test accuracies `0.994–0.998` (Exp A) and `0.972–0.996` (Exp B)?**
 
-```text
-text/
-├── Data/                                   # Original master Excel files (READ-ONLY)
-│   ├── Marathi_FakeNews_dataset/fake_news_master_dataset.xlsx
-│   └── Marathi_RealNews_dataset/real_news_master_dataset.xlsx
-├── src/
-│   ├── config.py                           # Centralized paths, labels, seeds & TF-IDF config
-│   ├── text_preprocessing.py               # Marathi-only Unicode cleaning & transparent label mapper
-│   ├── prepare_data.py                     # Raw audit, cleaning, dedup & near-duplicate clustering
-│   ├── prepare_splits.py                   # Group-aware stratified 70/15/15 split + leakage audit
-│   ├── train_models.py                     # Leak-free TF-IDF + 5-fold StratifiedGroupKFold training
-│   ├── evaluate_models.py                  # Untouched test eval, 300-DPI plots & research_summary.xlsx
-│   └── run_pipeline.py                     # End-to-end runner
-├── outputs/
-│   ├── dataset_summary/                    # Audit JSON/CSV, label mapping log, excluded rows, env versions
-│   ├── processed/                          # Consolidated marathi_news_cleaned (.csv & .xlsx)
-│   ├── splits/                             # train/val/test (.csv & .xlsx), split_summary.csv, leakage JSON
-│   ├── vectorizers/                        # Standalone Train-fit TF-IDF vectorizers (Exp A & Exp B)
-│   ├── models/                             # Saved Exp A Pipelines + debiased/ (Exp B Pipelines)
-│   ├── results/                            # Validation/Test CSVs, CV JSONs, reports & research_summary.xlsx
-│   └── figures/                            # 300-DPI confusion matrices, ROC, comparison & top-terms plots
-├── requirements.txt                        # Exact pinned Python 3.14 package versions
-├── README.md
-└── venv/                                   # Existing Python 3.14 virtual environment
-```
+Do **not** interpret `99.83%` as proof that Marathi fake news detection is "solved." Inspection of `outputs/figures/top_tfidf_terms.png` reveals an essential **corpus-level confounding effect** to highlight in your paper:
+
+1. **Fact-check publisher & verdict leakage (Exp A):** Top Fake-class features are debunking boilerplate terms (`व्हायरल`, `पडताळणी`, `तथ्य`, `दावा`, `फॅक्ट`, `तथ्य पडताळणी`, `निष्कर्ष`), while top Real-class features include portal branding (`लोकमत न्यूज`, `लोकमत`).
+2. **Genre & discourse shift remains even after scrubbing (Exp B):** Removing known publisher names, verification workflow phrases, and verdict words reduced Decision Tree Macro-F1 by **`-2.32%`** (`0.9937 → 0.9705`) and Random Forest by **`-0.99%`**, yet linear models and XGBoost stayed at **`0.9958`**. Why? Because the Fake dataset consists of **fact-check articles *written about* viral claims** (`व्हायरल`, `दावा`, `फोटो`, `व्हिडिओ`, `पोस्ट`, `सोशल`, `शेअर`, `असत्य`), whereas the Real dataset consists of **regional Maharashtra news reporting** (`पुणे`, `मुंबई`, `पवार`, `दाखल`, `म्हणाले`, `मागणी`, `सुरू`, `व`, `मात्र`).
+3. **Comparison with the companion `visual/` OCR study:** In the companion image-OCR baseline (`C:\Users\ADMIN\Desktop\visual`), models had far shorter text without full fact-check article bodies, yielding more realistic Macro-F1 scores (`0.846–0.895`).
+4. **Recommended next steps for your Ph.D. thesis:**
+   - Extract *only the quoted viral claim* (not the fact-checker's debunking narrative) for the Fake class, OR add a **genre-matched Real dataset** / **cross-domain leave-one-publisher-out evaluation**.
+   - Benchmark fine-tuned Marathi transformers (`MuRIL`, `IndicBERT`, `XLM-RoBERTa`) against this TF-IDF baseline on claim-only text.
 
 ---
 
-## Environment Setup & Execution Commands
+## Key Deliverables for Your Ph.D. Research Guide
 
-### Activate Existing Virtual Environment (PowerShell)
+- **Executive Excel Workbook:** `outputs/results/research_summary.xlsx` (Overview, Dataset Audit, Label Mapping Log, Split Summary, Exp A & Exp B CV/Validation/Test/Confusion Matrices, Ablation Comparison, Top TF-IDF Terms)
+- **Visualizations (300 DPI):** `outputs/figures/` (`dataset_distribution.png`, individual + grid confusion matrices for Exp A & B, `roc_curves.png`, `debiased_roc_curves.png`, `model_comparison_bars.png`, `debiased_model_comparison_bars.png`, `ablation_raw_vs_debiased.png`, `top_tfidf_terms.png`)
+- **Classification Reports:** `outputs/results/classification_reports.txt` & `outputs/results/debiased_classification_reports.txt`
+- **Saved Vectorizers & Models:** `outputs/vectorizers/` & `outputs/models/` (`.joblib`)
+
+---
+
+## Supplementary Diagnostics & Ablations (5 Standalone Non-Destructive Experiments)
+
+To rigorously address peer-review and thesis-defense questions about bias, leakage, preprocessing, and genre shift, **5 additional standalone diagnostics** were added without modifying `Data/`, any core `src/*.py` script, or any existing `outputs/` artifact. Each reuses the exact same `train`/`val`/`test` splits (`random_state=42`) and saves outputs in its own isolated folder.
+
+### Overview of All 5 Diagnostics
+
+| # | Diagnostic | Script | Output Folder | Key Finding |
+| :---: | :--- | :--- | :--- | :--- |
+| **1** | **Source-Only Classification** | `src/source_only_diagnostic.py` | `outputs/source_only_diagnostic/` | All 5 models score **`100.00%`** using `source_domain` alone (0% publisher overlap — proves source confounding) |
+| **2** | **Structural-Feature Classification** | `src/structural_feature_diagnostic.py` | `outputs/structural_feature_diagnostic/` | **XGBoost hits `90.23%`** (`AUC = 96.76%`) using only 22 formatting/length/punctuation features — exposes structural bias |
+| **3** | **Random vs. Group-Aware Splitting** | `src/split_strategy_diagnostic.py` | `outputs/split_strategy_diagnostic/` | Plain random split leaks **`7` Train–Test near-duplicate clusters** (`7` leaked test articles) vs. **`0`** in group-aware split |
+| **4** | **Standard vs. Devanagari-Safe Tokenization** | `src/tokenization_diagnostic.py` | `outputs/tokenization_diagnostic/` | Standard regex breaks **`~97%`** of Marathi words; Devanagari-safe tokenizer boosts **Exp C Macro-F1 by `+8.53%` to `+14.34%`** |
+| **5** | **Claim-Only Classification Pilot (Exp C)** | `src/claim_only_pilot.py` | `outputs/claim_only_pilot/` | Removing debunking prose drops best accuracy from **`99.83%` → `93.50%` (SVM)** / **`0.9094` Macro-F1 (LogReg)** |
+
+---
+
+### 1. Source-Only Classification (`N = 1,177` | Input: `source_domain` ONLY)
+
+- **Workbook:** `outputs/source_only_diagnostic/source_only_diagnostic_summary.xlsx`
+- **Figures:** `source_domain_distribution.png`, `confusion_matrices_source_only.png`
+- **Result:** Because Fake (`marathi.factcrescendo.com`: `2,180`; `www.vishvasnews.com`: `831`) and Real (`www.lokmat.com`: `4,434`; `deshdoot.com`: `394`) sources are **100% disjoint**, all 5 classifiers (`SVM`, `RF`, `DT`, `LR`, `XGBoost`) achieve **`100.00%`** Accuracy, Precision, Recall, F1, Macro-F1, and ROC-AUC (`TN=727, FP=0, FN=0, TP=450`). This formally justifies excluding `source` from all text experiments.
+
+### 2. Structural-Feature Classification (`N = 1,177` | 22 Numeric Features, ZERO Words/Source)
+
+- **Workbook:** `outputs/structural_feature_diagnostic/structural_feature_diagnostic_summary.xlsx`
+- **Figures:** `confusion_matrices_structural.png`, `roc_curves_structural.png`, `top_structural_features.png`
+
+| Model | Accuracy | Precision (Fake) | Recall (Fake) | F1 (Fake) | Macro-F1 | ROC-AUC |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **XGBoost** | **`90.23%`** | `86.81%` | `87.78%` | `87.29%` | **`89.68%`** | **`96.76%`** |
+| **Random Forest** | `89.04%` | `85.59%` | `85.78%` | `85.68%` | `88.40%` | `95.98%` |
+| **Decision Tree** | `86.58%` | `82.02%` | `83.11%` | `82.56%` | `85.82%` | `87.03%` |
+| **SVM** | `85.56%` | `81.67%` | `80.22%` | `80.94%` | `84.66%` | `92.16%` |
+| **Logistic Regression** | `84.54%` | `76.48%` | `86.00%` | `80.96%` | `83.97%` | `92.27%` |
+
+Top predictive non-text features include `body_avg_word_len` (Real mean `6.25` vs. Fake `5.70`), `body_quote_count` (median `0` vs. `4`), `body_qmark_count` (median `0` vs. `1`), `digit_count` (median `8` vs. `18`), `body_word_count` (median `251` vs. `320`), `ascii_letter_count` (median `0` vs. `7`), `title_excl_count` (Real mean `0.138` vs. Fake `0.004`), and `title_colon_count` (Real mean `0.218` vs. Fake `0.079`).
+
+### 3. Random vs. Group-Aware Stratified Split (`N = 1,177`)
+
+- **Workbook:** `outputs/split_strategy_diagnostic/split_strategy_diagnostic_summary.xlsx`
+- **Figure:** `group_vs_random_comparison.png`
+- **Leakage detected (cos ≥ `0.90` clusters):** Group-aware split = **`0` / `0` / `0`** overlaps; Plain random split = `6` Train–Val, **`7` Train–Test (`7` leaked test articles)**, `1` Val–Test.
+
+| Model | Group-Aware Acc | Random Acc | Δ Acc (Rnd − Grp) | Group-Aware Macro-F1 | Random Macro-F1 | Δ Macro-F1 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **SVM** | `99.66%` | `99.91%` | `+0.25%` | `99.64%` | `99.91%` | `+0.27%` |
+| **Random Forest** | `99.75%` | `99.91%` | `+0.16%` | `99.73%` | `99.91%` | `+0.18%` |
+| **Logistic Regression** | `99.58%` | `99.74%` | `+0.16%` | `99.55%` | `99.73%` | `+0.18%` |
+| **XGBoost** | `99.83%` | `99.66%` | `-0.17%` | `99.82%` | `99.64%` | `-0.18%` |
+| **Decision Tree** | `99.41%` | `98.47%` | `-0.94%` | `99.37%` | `98.39%` | `-0.98%` |
+
+### 4. Standard Regex (`\b\w\w+\b`) vs. Devanagari-Safe (`[^\s]+`) Tokenization
+
+- **Workbook:** `outputs/tokenization_diagnostic/tokenization_diagnostic_summary.xlsx`
+- **Figure:** `tokenization_comparison.png`
+- **Vocabulary corruption:** Standard regex broke/altered **`97.11%`** of words (`86.79%` corrupted vocab) in Exp A Train and **`96.90%`** (`88.11%` corrupted vocab) in Exp C Train (e.g., `पोलिसांनी` → `<DROPPED>`, `व्हिडिओ` → `<DROPPED>`, `व्हायरल` → `यरल`, `पडताळणी` → `पडत | ळण`).
+
+**Exp C (Claim-Only Pilot, `N = 954`) — Measurable Benefit:**
+
+| Model | Deva-Safe Acc | Std Regex Acc | Δ Acc | Deva-Safe Macro-F1 | Std Regex Macro-F1 | Δ Macro-F1 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Logistic Regression** | `93.40%` | `85.74%` | **`+7.66%`** | **`90.94%`** | `80.86%` | **`+10.08%`** |
+| **SVM** | **`93.50%`** | `86.27%` | **`+7.23%`** | `90.81%` | `79.09%` | **`+11.72%`** |
+| **Random Forest** | `91.40%` | `84.17%` | **`+7.23%`** | `88.36%` | `78.34%` | **`+10.02%`** |
+| **XGBoost** | `84.07%` | `76.42%` | **`+7.65%`** | `80.63%` | `72.10%` | **`+8.53%`** |
+| **Decision Tree** | `82.49%` | `65.93%` | **`+16.56%`** | `77.28%` | `62.94%` | **`+14.34%`** |
+
+*(On full-length Exp A articles, Decision Tree still improved by **`+1.70%` Accuracy / `+1.79%` Macro-F1 / `+2.14%` ROC-AUC**; SVM `+0.27%` Macro-F1; Logistic Regression `+0.09%` Macro-F1.)*
+
+### 5. Claim-Only Classification Pilot — Experiment C (`N = 954` | `727` Real Leads, `227` Fake Claims)
+
+- **Workbook:** `outputs/claim_only_pilot/claim_only_pilot_summary.xlsx` (includes 100 random samples for manual audit)
+- **Manual Audit File:** `outputs/claim_only_pilot/manual_audit_samples.csv` (`50` Fake + `50` Real)
+- **Figures:** `confusion_matrices_exp_c.png`, `roc_curves_exp_c.png`, `exp_a_vs_b_vs_c_macro_f1.png`, `top_tfidf_terms_exp_c.png`
+- **Design:** Extracted the first clean **verbatim quoted viral claim** (`≥ 5` Marathi words, zero debunking discourse) from **`1,437 / 3,011` (`47.73%`)** Fake articles (`47.84%` Fact Crescendo, `47.41%` Vishvas News) paired against **length-matched** Real news leads (overall median: Fake **`17`** words vs. Real **`18`** words; Test median: Fake **`18`** vs. Real **`17`**; `0` English/ASCII tokens).
+
+| Model | Accuracy | Precision (Fake) | Recall (Fake) | F1 (Fake) | Macro-F1 | Weighted-F1 | ROC-AUC | Δ Macro-F1 (C − A) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Logistic Regression** | `93.40%` | `85.65%` | `86.78%` | **`86.21%`** | **`90.94%`** | `93.41%` | `97.46%` | `-8.61%` |
+| **SVM** | **`93.50%`** | **`89.10%`** | `82.82%` | `85.84%` | `90.81%` | **`93.42%`** | **`97.48%`** | `-8.83%` |
+| **Random Forest** | `91.40%` | `80.33%` | `84.58%` | `82.40%` | `88.36%` | `91.48%` | `96.12%` | `-11.37%` |
+| **XGBoost** | `84.07%` | `61.54%` | **`88.11%`** | `72.46%` | `80.63%` | `84.91%` | `93.50%` | `-19.19%` |
+| **Decision Tree** | `82.49%` | `61.11%` | `72.69%` | `66.40%` | `77.28%` | `82.99%` | `79.12%` | `-22.09%` |
+
+*(Key insight: Removing debunking discourse caused XGBoost to fall from #1 in Exp A to #4 in Exp C, while regularized linear models generalized best on short viral claims. Top Fake terms shifted to viral/appeal/topic cues plus embedded Hindi Devanagari tokens like `है`, `के`, `की`, `में`; Real leads retained regional datelines like `पुणे`, `मुंबई`, `पिंपरी`, `नागपूर`.)*
+
+### Commands to Re-Run the 5 Standalone Diagnostics
+
 ```powershell
-venv\Scripts\Activate.ps1
+venv\Scripts\python.exe -X utf8 -u src\source_only_diagnostic.py
+venv\Scripts\python.exe -X utf8 -u src\structural_feature_diagnostic.py
+venv\Scripts\python.exe -X utf8 -u src\split_strategy_diagnostic.py
+venv\Scripts\python.exe -X utf8 -u src\tokenization_diagnostic.py
+venv\Scripts\python.exe -X utf8 -u src\claim_only_pilot.py
 ```
-
-### Install Dependencies (already installed in `venv`)
-```powershell
-venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-### Run End-to-End Pipeline
-```powershell
-venv\Scripts\python.exe -X utf8 -u src\run_pipeline.py
-```
-
-### Or Run Individual Steps in Order
-```powershell
-venv\Scripts\python.exe -X utf8 -u src\prepare_data.py
-venv\Scripts\python.exe -X utf8 -u src\prepare_splits.py
-venv\Scripts\python.exe -X utf8 -u src\train_models.py
-venv\Scripts\python.exe -X utf8 -u src\evaluate_models.py
-```
-
-Primary deliverable to present to your Ph.D. guide: **`outputs\results\research_summary.xlsx`** and figures inside **`outputs\figures\`**.

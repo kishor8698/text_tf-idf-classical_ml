@@ -1,5 +1,0 @@
-﻿Split,Total_Articles,Unique_Groups,Pct_of_Dataset,Real_News_0,Real_Pct,Fake_News_1,Fake_Pct,Valid_in_ExpB_Debiased
-Train (70%),5487,5457,70.0,3377,61.55,2110,38.45,5487
-Validation (15%),1175,1170,14.99,724,61.62,451,38.38,1175
-Test (15%),1177,1170,15.01,727,61.77,450,38.23,1177
-Total,7839,7797,100.0,4828,61.59,3011,38.41,7839

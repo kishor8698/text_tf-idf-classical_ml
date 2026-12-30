@@ -1,6 +1,0 @@
-﻿Experiment,Model,True_Real_Pred_Real_TN,True_Real_Pred_Fake_FP,True_Fake_Pred_Real_FN,True_Fake_Pred_Fake_TP
-Exp_A_Marathi_Only,Support Vector Machine (SVM),727,0,4,446
-Exp_A_Marathi_Only,Random Forest,727,0,3,447
-Exp_A_Marathi_Only,Decision Tree,723,4,3,447
-Exp_A_Marathi_Only,Logistic Regression,727,0,5,445
-Exp_A_Marathi_Only,XGBoost,726,1,1,449
