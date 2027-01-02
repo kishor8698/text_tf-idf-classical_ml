@@ -288,3 +288,113 @@ venv\Scripts\python.exe -X utf8 -u src\split_strategy_diagnostic.py
 venv\Scripts\python.exe -X utf8 -u src\tokenization_diagnostic.py
 venv\Scripts\python.exe -X utf8 -u src\claim_only_pilot.py
 ```
+
+---
+
+## Comprehensive Validation Suite (`outputs/reviewer_validation/`)
+
+Run via `src/reviewer_validation_suite.py` (all outputs saved inside `outputs/reviewer_validation/`; master workbook: `reviewer_validation_summary.xlsx`; overview chart: `figures/reviewer_validation_overview.png`).
+
+### 1. Matched-Cohort Evaluation (Identical `6,265` Eligible IDs; `N_test = 954`)
+
+| Model | Exp A Acc / Macro-F1 | Exp B Acc / Macro-F1 | Exp C Acc / Macro-F1 | Δ Macro-F1 (C − A) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Logistic Regression** | `99.90%` / `99.86%` | `99.90%` / `99.86%` | **`93.40%` / `91.02%`** | `-8.84%` |
+| **SVM** | `100.00%` / `100.00%` | `99.90%` / `99.86%` | **`93.40%` / `90.59%`** | `-9.41%` |
+| **Random Forest** | `100.00%` / `100.00%` | `99.90%` / `99.86%` | `91.19%` / `88.07%` | `-11.93%` |
+| **XGBoost** | `100.00%` / `100.00%` | `99.79%` / `99.71%` | `78.09%` / `75.26%` | `-24.74%` |
+| **Decision Tree** | `99.69%` / `99.57%` | `97.80%` / `96.98%` | `66.46%` / `64.61%` | `-34.96%` |
+
+### 2. Claim Extraction Validation Audit
+- **Balanced by publisher:** Fact Crescendo `47.84%` (`1,043/2,180`) | Vishvas News `47.41%` (`394/831`).
+- **Uneven by raw verdict subtype:** `Altered` `95.4%`, `Missing Context` `92.6%`, `Misleading` `74.4%`, `Partly False` `58.7%`, `False` `40.7%`, `False (bool)` `18.5%`, `Mixture` `6.1%`.
+- **Automated quality checks (`1,437` extracted Fake claims):** `92` (`6.40%`) retain a residual debunking term; `290` (`20.18%`) contain embedded Hindi Devanagari function tokens (`है`, `के`, `की`, `में`).
+- **Manual review workbook (blank human columns, never fabricated):** `outputs/reviewer_validation/claim_extraction_audit/claim_extraction_manual_audit.xlsx` (`100` extracted + `100` excluded Fake articles).
+
+### 3. Class Imbalance Assessment (`Exp C`, `N_test = 954`: `76.21%` Real / `23.79%` Fake)
+- **Majority Dummy Baseline (Always Real):** Accuracy = `76.21%`, Fake Recall = `0.00%`, **Macro-F1 = `43.25%`**.
+- **Unweighted vs. Class-Weighted Macro-F1:** Logistic Regression `83.84%` → **`91.02%`**, SVM `90.42%` → **`90.59%`**, Random Forest `81.91%` → **`88.07%`**, XGBoost **`79.50%`** → `75.26%`, Decision Tree **`71.95%`** → `64.61%`.
+
+### 4. Reconciled 3-Way Tokenization Validation (`Exp C`, Identical `raw_identical_doc` Input)
+Reconciled onto strictly identical raw inputs across all 3 tokenizers (original pre-cleaned `pilot_text` snapshot preserved as `tokenization_3way_exp_c_OLD_pilot_text_input.csv`).
+
+| Model | Std Regex Macro-F1 | Raw Whitespace Macro-F1 | Devanagari-Safe Macro-F1 | Δ (Deva − Std) | Δ (Deva − RawWS) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Logistic Regression** | `83.77%` | `91.09%` | **`91.02%`** | `+7.25%` | `-0.07%` |
+| **SVM** | `81.66%` | **`92.07%`** | `90.59%` | `+8.93%` | `-1.48%` |
+| **Random Forest** | `79.73%` | `86.58%` | **`88.07%`** | `+8.34%` | `+1.49%` |
+| **XGBoost** | `73.89%` | `73.95%` | **`75.26%`** | `+1.37%` | `+1.31%` |
+| **Decision Tree** | `61.41%` | `53.52%` | **`64.61%`** | `+3.20%` | `+11.09%` |
+
+### 5. Residual Structural-Bias Analysis (`Exp C`, 13 Numeric Features, Zero Words)
+XGBoost **`85.43%` Acc / `81.99%` Macro-F1 (`93.20%` AUC)**, Random Forest `85.53%` / `81.20%`, Logistic Regression `83.12%` / `79.72%`, SVM `85.74%` / `79.02%`, Decision Tree `83.12%` / `78.27%`. *(Exceeds claim-only text Macro-F1 for XGBoost by `+6.73 pp` and Decision Tree by `+13.66 pp`.)*
+
+### 6. Five-Seed Stability, 95% Bootstrap CIs & Model-Pair McNemar's Tests (`Exp C`)
+
+| Model | 5-Seed Acc (Mean ± Std) | 5-Seed Macro-F1 (Mean ± Std) | 5-Seed AUC (Mean ± Std) | Seed-42 Macro-F1 `[95% CI]` |
+| :--- | :---: | :---: | :---: | :---: |
+| **Logistic Regression** | `91.17% ± 1.32%` | **`87.67% ± 1.84%`** | `96.10% ± 0.66%` | `91.02%` `[88.96%, 92.99%]` |
+| **SVM** | **`91.36% ± 1.24%`** | `87.26% ± 1.91%` | **`96.21% ± 0.62%`** | `90.59%` `[88.33%, 92.70%]` |
+| **Random Forest** | `88.56% ± 1.30%` | `84.01% ± 1.81%` | `94.02% ± 0.90%` | `88.07%` `[85.58%, 90.38%]` |
+| **XGBoost** | `78.27% ± 1.02%` | `74.69% ± 0.98%` | `91.07% ± 1.21%` | `75.26%` `[72.23%, 78.03%]` |
+| **Decision Tree** | `66.51% ± 0.78%` | `64.24% ± 0.79%` | `77.73% ± 1.09%` | `64.61%` `[61.46%, 67.64%]` |
+
+Paired McNemar's tests (`N_test = 954`): **LogReg vs. SVM = statistical tie (`p = 0.8597`, `16` vs. `16` discordant)**; both significantly outperform **Random Forest (`p = 0.0060` / `0.0161`)**, **XGBoost (`p < 0.0001`)**, and **Decision Tree (`p < 0.0001`)**.
+
+---
+
+## Quantitative Tokenization Analysis & Paired Statistical Significance (`outputs/tokenization_and_stats/`)
+
+Run via `src/tokenization_and_stats.py` and `src/reconcile_tokenization_results.py` (master workbook: `tokenization_and_stats_summary.xlsx`; figures: `figures/quantitative_tokenization_metrics.png`, `figures/paired_macro_f1_diff_forest.png`).
+
+### Quantitative Tokenization Metrics (Identical Raw Docs, `N = 6,265`)
+
+| Parameter | Standard Regex | Whitespace | Devanagari-Safe |
+| :--- | :---: | :---: | :---: |
+| **Total generated tokens** | `119,675` | `154,442` | `149,739` |
+| **Unique vocabulary size** (`min_df=1`) | `6,470` | `40,789` | `32,748` *(−`19.71%` vs. WS)* |
+| **Average tokens per document** | `19.10` | `24.65` | `23.90` |
+| **Fragmented Marathi word rate** *(50-word reference set)* | `100.00%` (`50/50`) | `0.00%` (`0/50`) | `2.00%` (`1/50`)* |
+| **Fragmented Marathi word rate** *(ref. word corpus occurrences)* | `100.00%` | `0.00%` | `0.12%`* |
+| **Preservation of combining characters** | **`0.00%`** | `100.00%` | **`99.77%`*** |
+
+*\*Exact audit (`combining_char_loss_breakdown.csv` & `reconciliation_and_tokenization_notes.json`):*
+- **Single omitted reference word (`1/50 = 2.00%`):** `पडताळणी` is intentionally removed by boilerplate scrubbing (`strip_watermarks=True`). Without boilerplate scrubbing (`strip_watermarks=False`), **`0 / 50` (`0.00%`)** reference words are fragmented or dropped.
+- **`0.23%` combining-character loss (`866 / 369,463` total Devanagari combining chars):** **`823` (`0.2228%`)** from intentional boilerplate/watermark scrubbing and **`43` (`0.0116%`)** from URL/`@handle`/HTML/isolated-mark cleanup.
+- **Scope of `100%` Standard regex fragmentation:** Applies specifically to the curated 50-word reference set (words with combining marks) and its corpus occurrences. Across **all `150,039` Marathi word occurrences** in the `N = 6,265` corpus, Standard regex broke/dropped **`145,407` (`96.91%`)** (`56,279` = `37.51%` completely dropped) and kept **`4,632` (`3.09%`)** bare-consonant/vowel words without combining marks intact (e.g., `आज`, `एक`, `करत`, `जर`, `तर`).
+- Full 25-word side-by-side outputs: `outputs/tokenization_and_stats/representative_25_marathi_words.csv`; full 50-word audit: `reference_50_marathi_words_audit.csv`.
+
+### Paired Statistical Significance Table (`20` Tests, Global Holm-Bonferroni, Group-Aware Bootstrap `95%` CI, `N_boot = 2,000`)
+
+| Model | Comparison | Macro-F1 difference | 95% CI | Adjusted p-value | Significant? |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| Support Vector Machine (SVM) | Full text vs. boilerplate-scrubbed text | `-0.0014` | `[-0.0045, +0.0000]` | `1.0000` | No |
+| Logistic Regression | Full text vs. boilerplate-scrubbed text | `+0.0000` | `[+0.0000, +0.0000]` | `1.0000` | No |
+| Random Forest | Full text vs. boilerplate-scrubbed text | `-0.0014` | `[-0.0045, +0.0000]` | `1.0000` | No |
+| XGBoost | Full text vs. boilerplate-scrubbed text | `-0.0029` | `[-0.0074, +0.0000]` | `1.0000` | No |
+| Decision Tree | Full text vs. boilerplate-scrubbed text | `-0.0259` | `[-0.0398, -0.0128]` | `0.0030` | **Yes** |
+| Support Vector Machine (SVM) | Boilerplate-scrubbed vs. claim-focused text | `-0.0927` | `[-0.1156, -0.0716]` | `<0.0001` | **Yes** |
+| Logistic Regression | Boilerplate-scrubbed vs. claim-focused text | `-0.0884` | `[-0.1108, -0.0677]` | `<0.0001` | **Yes** |
+| Random Forest | Boilerplate-scrubbed vs. claim-focused text | `-0.1178` | `[-0.1434, -0.0953]` | `<0.0001` | **Yes** |
+| XGBoost | Boilerplate-scrubbed vs. claim-focused text | `-0.2446` | `[-0.2740, -0.2165]` | `<0.0001` | **Yes** |
+| Decision Tree | Boilerplate-scrubbed vs. claim-focused text | `-0.3237` | `[-0.3564, -0.2914]` | `<0.0001` | **Yes** |
+| Support Vector Machine (SVM) | Standard regex vs. Devanagari-safe | `+0.0893` | `[+0.0570, +0.1248]` | `<0.0001` | **Yes** |
+| Logistic Regression | Standard regex vs. Devanagari-safe | `+0.0725` | `[+0.0428, +0.1018]` | `<0.0001` | **Yes** |
+| Random Forest | Standard regex vs. Devanagari-safe | `+0.0834` | `[+0.0515, +0.1179]` | `<0.0001` | **Yes** |
+| XGBoost | Standard regex vs. Devanagari-safe | `+0.0136` | `[-0.0218, +0.0458]` | `1.0000` | No |
+| Decision Tree | Standard regex vs. Devanagari-safe | `+0.0320` | `[-0.0080, +0.0680]` | `1.0000` | No |
+| Support Vector Machine (SVM) | Whitespace vs. Devanagari-safe | `-0.0149` | `[-0.0358, +0.0064]` | `1.0000` | No |
+| Logistic Regression | Whitespace vs. Devanagari-safe | `-0.0008` | `[-0.0206, +0.0197]` | `1.0000` | No |
+| Random Forest | Whitespace vs. Devanagari-safe | `+0.0149` | `[-0.0096, +0.0403]` | `1.0000` | No |
+| XGBoost | Whitespace vs. Devanagari-safe | `+0.0131` | `[-0.0162, +0.0413]` | `1.0000` | No |
+| Decision Tree | Whitespace vs. Devanagari-safe | `+0.1109` | `[+0.0849, +0.1365]` | `<0.0001` | **Yes** |
+
+*(10 of 20 paired comparisons are statistically significant after global Holm-Bonferroni correction. Full McNemar statistics, discordant counts `b`/`c`, raw *p*-values, and within-comparison Holm-5 *p*-values are stored in `outputs/tokenization_and_stats/statistical_significance_detailed.csv`; reconciliation audit is in `table7_vs_table9_reconciliation.csv` — `0.00 pp` mismatch on SVM/LR/RF/DT and `0.01 pp` rounding on XGBoost.)*
+
+### Commands to Re-Run Validation, Quantitative Tokenization & Reconciliation
+
+```powershell
+venv\Scripts\python.exe -X utf8 -u src\reviewer_validation_suite.py
+venv\Scripts\python.exe -X utf8 -u src\tokenization_and_stats.py
+venv\Scripts\python.exe -X utf8 -u src\reconcile_tokenization_results.py
+```
