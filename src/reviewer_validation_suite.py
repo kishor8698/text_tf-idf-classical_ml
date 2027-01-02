@@ -580,8 +580,9 @@ def main() -> None:
     tr_raw_txt = mc_df.loc[mc_df["split"] == "train", "raw_pilot_text"].values
     te_raw_txt = mc_df.loc[mc_df["split"] == "test", "raw_pilot_text"].values
 
+    # Use raw_identical_doc (tr_raw_txt / te_raw_txt) so all 3 tokenizers receive strictly identical inputs
     vec_std = build_tfidf(token_pattern=r"(?u)\b\w\w+\b", max_features=12000)
-    Xs_tr, Xs_te = vec_std.fit_transform(tr_mc["pilot_text"]).tocsr(), vec_std.transform(te_mc["pilot_text"]).tocsr()
+    Xs_tr, Xs_te = vec_std.fit_transform(tr_raw_txt).tocsr(), vec_std.transform(te_raw_txt).tocsr()
 
     vec_rws = build_tfidf(token_pattern=r"[^\s]+", max_features=12000)
     Xr_tr, Xr_te = vec_rws.fit_transform(tr_raw_txt).tocsr(), vec_rws.transform(te_raw_txt).tocsr()

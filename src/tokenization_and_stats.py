@@ -1,8 +1,8 @@
-"""Guide-Requested Quantitative Tokenization Analysis & Statistical Significance Suite.
+"""Quantitative Tokenization Analysis & Statistical Significance Suite.
 
 Non-destructive standalone script — does NOT modify Data/, any existing src/*.py,
 or any existing folder under outputs/. All outputs are saved strictly inside:
-    outputs/guide_statistical_and_tokenization/
+    outputs/tokenization_and_stats/
 
 Deliverable 1 — Quantitative Tokenization Analysis (on IDENTICAL raw input documents):
     Compares:
@@ -81,7 +81,7 @@ from src.text_preprocessing import clean_marathi_text, sanitize_for_excel
 logging.basicConfig(level=logging.INFO, format="[%(levelname)s] %(message)s", stream=sys.stdout)
 logger = logging.getLogger(__name__)
 
-OUT_DIR = OUTPUTS_DIR / "guide_statistical_and_tokenization"
+OUT_DIR = OUTPUTS_DIR / "tokenization_and_stats"
 FIG_DIR = OUT_DIR / "figures"
 
 N_BOOT = 2000
@@ -523,7 +523,7 @@ def main() -> None:
             accs[(slug, cond_key)] = float(accuracy_score(y_te, yp))
         logger.info("  Fitted & predicted all 5 models for condition '%s'", cond_key)
 
-    # Exact 4 comparisons specified by the Ph.D. guide (Target − Baseline)
+    # Four paired comparisons (Target − Baseline)
     comparisons = [
         ("Full text vs. boilerplate-scrubbed text",   "Full→Debias",   "FULL_DEVA",   "DEBIAS_DEVA", "Effect of explicit boilerplate removal"),
         ("Boilerplate-scrubbed vs. claim-focused text", "Debias→Claim", "DEBIAS_DEVA", "CLAIM_DEVA",  "Effect of claim extraction"),
@@ -581,11 +581,11 @@ def main() -> None:
     stats_df["Raw_p_fmt"] = stats_df["Raw_p_value"].map(lambda p: "<0.0001" if p < 0.0001 else f"{p:.4f}")
     stats_df["Significant?"] = stats_df["Holm_Adj_p_Global20"].map(lambda p: "Yes" if p < 0.05 else "No")
 
-    # Save detailed table + EXACT guide-requested 6-column table
+    # Save detailed table + concise 6-column paired statistics table
     stats_df.to_csv(OUT_DIR / "statistical_significance_detailed.csv", index=False, encoding="utf-8-sig")
-    guide_cols = ["Model", "Comparison", "Macro-F1 difference", "95% CI", "Adjusted p-value", "Significant?"]
-    guide_table_df = stats_df[guide_cols].copy()
-    guide_table_df.to_csv(OUT_DIR / "guide_required_statistics_table.csv", index=False, encoding="utf-8-sig")
+    summary_cols = ["Model", "Comparison", "Macro-F1 difference", "95% CI", "Adjusted p-value", "Significant?"]
+    summary_table_df = stats_df[summary_cols].copy()
+    summary_table_df.to_csv(OUT_DIR / "paired_statistics_summary.csv", index=False, encoding="utf-8-sig")
 
     # Meta JSON
     meta = {
@@ -612,12 +612,12 @@ def main() -> None:
     plot_stats_forest(stats_df, FIG_DIR / "paired_macro_f1_diff_forest.png")
 
     # Master Excel workbook
-    xlsx_path = OUT_DIR / "guide_tokenization_and_stats_summary.xlsx"
+    xlsx_path = OUT_DIR / "tokenization_and_stats_summary.xlsx"
     with pd.ExcelWriter(xlsx_path, engine="openpyxl") as w:
         tok_metrics_df.to_excel(w, sheet_name="1_Tokenization_Metrics", index=False)
         words_25_df.to_excel(w, sheet_name="1_25_Marathi_Words", index=False)
         ref_50_df.to_excel(w, sheet_name="1_50_Ref_Words_Audit", index=False)
-        guide_table_df.to_excel(w, sheet_name="2_Guide_Stats_Table", index=False)
+        summary_table_df.to_excel(w, sheet_name="2_Paired_Stats_Table", index=False)
         stats_df.to_excel(w, sheet_name="2_Detailed_Stats_All20", index=False)
     style_excel(xlsx_path)
 
@@ -627,8 +627,8 @@ def main() -> None:
     print("\n=== 25 REPRESENTATIVE MARATHI WORDS ===")
     print(words_25_df.to_string(index=False))
 
-    print("\n=== GUIDE-REQUESTED STATISTICAL TABLE (20 PAIRED TESTS, GLOBAL HOLM) ===")
-    print(guide_table_df.to_string(index=False))
+    print("\n=== PAIRED STATISTICAL SIGNIFICANCE TABLE (20 PAIRED TESTS, GLOBAL HOLM) ===")
+    print(summary_table_df.to_string(index=False))
 
     logger.info("Finished in %.1fs! Saved workbook: %s", time.time() - t_all, xlsx_path)
 
